@@ -40,6 +40,7 @@
     #   止めたときは、書いた行・直した行・書き方（Syntax）・例（Example）・語彙と意味（Meanings）を出す。
     #   集計：git log --format='%h %(trailers:key=Found-By,valueonly,separator=|) %(trailers:key=Reviewed-with,valueonly,separator=|)' <範囲>
     #   rules.psd1 に同じ Name の規則を書くと、こちらを置き換える。
+    #   リポジトリ独自の語は、規則を置き換えずに rules.psd1 の IndividualVocabulary に足し、「individual:<語>」と書く（#23。見本は rules.sample.psd1）。
     TrailerRules = @(
         @{
             Name         = 'Found-By'
@@ -58,6 +59,7 @@
                 'downstream'
                 'upstream'
                 'user-report'
+                'none'
             )
             # 語の意味。値を誤ったとき・書き忘れたときに、語と並べて出す
             Meanings     = @{
@@ -71,9 +73,10 @@
                 'downstream'         = '利用する側（サンプル・汎用認証サイト・アプリ）の作業で見つけた（このリポジトリを使う側）'
                 'upstream'           = '使っているライブラリの変更の取り込み・波及で見つけた（このリポジトリが使う側）'
                 'user-report'        = '利用者からの報告'
+                'none'               = '当たる手段が無い（バグの修正ではない fixed〔機能の追加など〕）。書き忘れと区別する（#23）'
             }
             RequiredWhen = '(?i)\bfixed\s+#\d+'
-            MissingHint  = 'バグの修正なら、見つけた手段を書く（Found-By: <手段> [<補足>]）。機能の追加なら不要。'
+            MissingHint  = 'バグの修正なら、見つけた手段を書く（Found-By: <手段> [<補足>]）。機能の追加などで当たる手段が無ければ Found-By: none（書き忘れと区別する）。'
         }
         @{
             Name         = 'Tested-with'

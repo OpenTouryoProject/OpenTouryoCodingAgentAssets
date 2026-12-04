@@ -149,7 +149,7 @@ git log --format='%h %(trailers:key=Tested-with,valueonly,separator=|) %(trailer
 
 | 検査 | 扱い |
 | --- | --- |
-| トレーラー `Found-By:` | 語彙に無い値は拒否、無ければ警告。どちらのときも語彙と意味の一覧を出す（語彙は `rules.common.psd1`） |
+| トレーラー `Found-By:` | 語彙に無い値は拒否、無ければ警告（当たる手段が無い `fixed` は `none` で満たせる）。どちらのときも語彙と意味の一覧を出す（語彙は `rules.common.psd1`。リポジトリ独自の語は `rules.psd1` の `IndividualVocabulary` に足し、`individual:<語>` と書く） |
 | トレーラー `Tested-with:`・`Reviewed-with:` | 語彙に無い値は拒否（役の語彙は `.claude/agents/` の役の定義の名前と `human`）。書き忘れは警告：コード（`.cs`・`.vb`。コメント・空行だけの変更を除く）を変えたのに `Tested-with:` が無い（`none` で満たせる）、期待値の変更に突き合わせ役の `Reviewed-with:` が無い、リポジトリの規則で足した組（例：リスク「高」の場所の `fixed`） |
 | トレーラーの書き方（git が読む形か：最後の段落に置く・半角の「:」・名前の綴り・値が空でない） | 拒否。**書いた行・直した行・直した最後の段落・コミットの直し方を出す**（人がそのまま写して直せる） |
 | `Expectation-Change:` の理由と差分の突き合わせ | 理由に Issue 番号・仕様の節が無ければ警告。文面を提案したら、コミットの前に**突き合わせ役**（`opentouryo-expectation-reviewer`。別モデル。検出器と一緒に `.claude/agents` へ入る）が、検出した一覧（`-Json`）・差分・原典と、網羅・一致・根拠・方向・範囲外を突き合わせる（止めない） |

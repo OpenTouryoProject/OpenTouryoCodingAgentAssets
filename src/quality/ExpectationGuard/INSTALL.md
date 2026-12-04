@@ -50,6 +50,8 @@
 
 - `DiffScope`・`ReviewScope`・`TrailerRequirements`（2 の答え）、各規則の `Paths`（テストのプロジェクト名）、`Guard`（導入先の比較のスクリプトなど）
 - 写し直しでは、原本の `rules.sample.psd1` に新しいキーが増えていないかを見る（例：`ReviewScope`）。増えていれば、要るかを聞く
+- `Found-By:` などの語彙に無い、導入先独自の語は `IndividualVocabulary` に足す（`individual:<語>` と書く。#23）。
+  **共通の規則と同じ `Name` の `TrailerRules` を書いて語彙を置き換えない**（共通の語彙が増えても写らなくなる）。`individual:` の無い独自の語が過去のコミットにあれば、人に聞く
 
 ## 5. 確かめる
 

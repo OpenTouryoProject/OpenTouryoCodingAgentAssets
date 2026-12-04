@@ -64,11 +64,18 @@
     TrailerRules = @(
         @{
             Name         = 'Found-By'
-            Vocabulary   = @('spec-check', 'type-review', 'test-added')
+            Vocabulary   = @('spec-check', 'type-review', 'test-added', 'none')
             RequiredWhen = '(?i)\bfixed\s+#\d+'
             MissingHint  = 'Found-By: <手段>'
         }
     )
+
+    # リポジトリ独自の語（#23）。individual:conformance と書く
+    IndividualVocabulary = @{
+        'Found-By' = @{
+            'conformance' = '外部の適合性テストで見つけた'
+        }
+    }
 
     GeneratedRules = @(
         @{

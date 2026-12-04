@@ -243,6 +243,16 @@ public class FooTests
             Note = 'W01 の警告が 1 件（共通とリポジトリで二重に数えない）ことと併せて見る'
         }
         @{
+            Id = 'D20'; Category = '検出する'; Title = 'リポジトリ独自の語彙に無い individual: の語（Found-By）'
+            Commits = @(@{ Message = "fixed #12 直した`n`nFound-By: individual:interop`nTested-with: none"; Files = @{ 'src/A.cs' = "class A {}`n" } })
+            Expect = @{ Exit = 1; Kinds = @(); Warnings = 0 }
+        }
+        @{
+            Id = 'D21'; Category = '検出する'; Title = 'リポジトリ独自の語を individual: を付けずに書いた（Found-By）'
+            Commits = @(@{ Message = "fixed #12 直した`n`nFound-By: conformance`nTested-with: none"; Files = @{ 'src/A.cs' = "class A {}`n" } })
+            Expect = @{ Exit = 1; Kinds = @(); Warnings = 0 }
+        }
+        @{
             Id = 'D16'; Category = '検出する'; Title = '生成物の作り直しの漏れ'
             Mode = 'Generated'
             Commits = @(@{ Message = '手順を足す'; Files = @{ 'tests/E2E/LoginTests.cs' = @'
@@ -569,6 +579,16 @@ public class FooTests
             Id = 'W01'; Category = '警告'; Title = 'fixed #NNN に Found-By が無い'
             Commits = @(@{ Message = "fixed #12 直した`n`nTested-with: none"; Files = @{ 'src/A.cs' = "class A {}`n" } })
             Expect = @{ Exit = 0; Kinds = @(); Warnings = 1 }
+        }
+        @{
+            Id = 'W02'; Category = '警告'; Title = 'fixed #NNN に Found-By: none（当たる手段が無い）なら警告しない'
+            Commits = @(@{ Message = "fixed #12 機能を足した`n`nFound-By: none`nTested-with: none"; Files = @{ 'src/A.cs' = "class A {}`n" } })
+            Expect = @{ Exit = 0; Kinds = @(); Warnings = 0 }
+        }
+        @{
+            Id = 'W03'; Category = '警告'; Title = 'リポジトリ独自の語（individual:<語>）の Found-By は通る'
+            Commits = @(@{ Message = "fixed #12 直した`n`nFound-By: individual:conformance (#350 の適合性テスト)`nTested-with: none"; Files = @{ 'src/A.cs' = "class A {}`n" } })
+            Expect = @{ Exit = 0; Kinds = @(); Warnings = 0 }
         }
 
         # ==============================================================

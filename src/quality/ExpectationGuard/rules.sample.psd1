@@ -127,6 +127,16 @@
     #     @{ Name = 'Reviewed-with'; Message = '(?i)\bfixed\s+#\d+'; Paths = @('^src/Auth/'); Value = '^(opentouryo-change-reviewer|human)\b'; Hint = 'リスク「高」の場所なので、fixed の前に変更のレビュー役（opentouryo-change-reviewer）を回し、Reviewed-with: opentouryo-change-reviewer (<モデル ID>) を書く' }
     # )
 
+    # リポジトリ独自の語（OpenTouryoCodingAgentAssets#23）。共通の規則の語彙を置き換えずに、トレーラーの名前ごとに語と意味を足す。
+    #   コミットには「individual:<語>」と書く（例 Found-By: individual:conformance (#350 の適合性テスト)）。
+    #   集計で共通の語と見分けられる。止めたときの語彙の一覧にも、意味と並べて出る。語には individual: を付けずに書く。
+    # IndividualVocabulary = @{
+    #     'Found-By' = @{
+    #         'conformance' = '外部の適合性テスト（OpenID Foundation の Conformance Suite など）で見つけた。新しく回した場合も、test-added ではなくこちら'
+    #         'interop'     = '他の実装・配置との相互運用（別のサイト・ブラウザの振る舞い・別の製品の RP や SP）で見つけた。きっかけが上流の作業なら upstream'
+    #     }
+    # }
+
     TrailerRules = @(
         # @{
         #     Name         = 'Spec-Id'
