@@ -79,7 +79,7 @@
      **手を入れた箇所は、本来 `QUALITY.md` に書くもの**なので、取り込むときに `QUALITY.md` へ移すかを人に聞く
 2. **見本の変更を `QUALITY.md` に取り込むかを聞く**（`QUALITY.md` は上書きされないため）：
    目録の `QUALITY.common.md` の `revision`（入れ直す前の値）から今までの、見本の差分を見る
-   （`git -C <原本> diff <revision>..HEAD -- src/compass/QUALITY.sample.md src/compass/QUALITY.common.md`）。
+   （`git -C <原本> diff <revision>..HEAD -- src/compass/QUALITY.sample.md src/compass/QUALITY.common.md`。`revision` の `+dirty` は外して渡す。git は版として読めない）。
    「このリポジトリの値」の項目が増えた・common が `QUALITY.md` に新しい欄を求めるようになったなら、その欄の案を作って人に聞く
 
 ## 5. 確かめて、人に渡す

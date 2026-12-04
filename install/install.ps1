@@ -289,13 +289,25 @@ function Get-AssetHash {
     return ([BitConverter]::ToString($sha.ComputeHash($b)) -replace '-', '').ToLowerInvariant()
 }
 
-# 原本の版（HEAD。原本に未コミットの変更があれば +dirty）
+# 原本の版（HEAD）。+dirty は付けない（ファイルごとに Get-FileRevision で付ける）
 function Get-AssetRevision {
     $rev = & git -C $SourceRoot rev-parse --short=12 HEAD 2>$null
     if ($LASTEXITCODE -ne 0 -or -not $rev) { return 'unknown' }
-    $dirty = & git -C $SourceRoot status --porcelain -- 'src' 'install' 2>$null
-    if ($dirty) { $rev += '+dirty' }
     return $rev
+}
+
+# ファイルごとの原本の版。そのファイルの原本（$Source の src/… の部分）か install.ps1 に未コミットの変更があれば +dirty。
+#   原本の src 全体を見ると、写していないファイル（-IncludeTutorial なしの src/docs など）の変更でも +dirty になり、
+#   中身が HEAD と同じなのに「前に配った版」（install/INSTALL.md 2）を作れなくなるため（OpenTouryoCodingAgentAssets#23 の写し直しで判明）。
+#   原本のパスを持たない生成物（CLAUDE.md）は、元になる src/instructions を見る。
+function Get-FileRevision {
+    param([string]$Source)
+    if ($script:assetRevision -eq 'unknown') { return 'unknown' }
+    $paths = @('install/install.ps1')
+    if ($Source -match '^(src/[^\s（(]+)') { $paths += $Matches[1] } else { $paths += 'src/instructions' }
+    $dirty = & git -C $SourceRoot status --porcelain -- $paths 2>$null
+    if ($dirty) { $script:assetDirty = $true; return ($script:assetRevision + '+dirty') }
+    return $script:assetRevision
 }
 
 function Read-Manifest {
@@ -327,7 +339,8 @@ function Save-Manifest {
     $lines.Add('{')
     $lines.Add('  "note": "install.ps1 が書いたファイルの目録（OpenTouryoCodingAgentAssets#20）。入れ直しで、導入先で手を入れたファイルを見分けるのに使う。install.ps1 と install/INSTALL.md の手順のほかで直さない",')
     $lines.Add('  "source": "OpenTouryoCodingAgentAssets",')
-    $lines.Add('  "revision": ' + (ConvertTo-JsonString $script:assetRevision) + ',')
+    # 全体の版：今回書いたファイルのどれかが +dirty なら +dirty
+    $lines.Add('  "revision": ' + (ConvertTo-JsonString ($script:assetRevision + $(if ($script:assetDirty) { '+dirty' } else { '' }))) + ',')
     $lines.Add('  "files": {')
     $keys = @([string[]]$script:manifest.files.Keys | Sort-Object -CaseSensitive)
     for ($i = 0; $i -lt $keys.Count; $i++) {
@@ -358,7 +371,7 @@ function Write-ManagedFile {
     if (Test-Path -LiteralPath $path) {
         $curHash = Get-AssetHash ([System.IO.File]::ReadAllBytes($path))
         if ($curHash -eq $newHash) {
-            $script:manifest.files[$Rel] = @{ revision = $script:assetRevision; source = $Source; sha256 = $newHash }
+            $script:manifest.files[$Rel] = @{ revision = (Get-FileRevision $Source); source = $Source; sha256 = $newHash }
             $script:assetCount.same++
             return
         }
@@ -377,7 +390,7 @@ function Write-ManagedFile {
         if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
         [System.IO.File]::WriteAllBytes($path, $Bytes)
         Write-Host "  書き込み: $Rel"
-        $script:manifest.files[$Rel] = @{ revision = $script:assetRevision; source = $Source; sha256 = $newHash }
+        $script:manifest.files[$Rel] = @{ revision = (Get-FileRevision $Source); source = $Source; sha256 = $newHash }
         $script:assetCount.written++
     }
 }
@@ -626,6 +639,7 @@ $TargetRoot = (Resolve-Path $TargetRoot).Path
 
 $script:manifest = Read-Manifest
 $script:assetRevision = Get-AssetRevision
+$script:assetDirty = $false
 $script:assetSkipped = @()
 $script:assetCount = @{ written = 0; same = 0 }
 
