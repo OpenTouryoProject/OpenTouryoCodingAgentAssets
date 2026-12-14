@@ -26,7 +26,7 @@ Assets used by coding agents utilizing OpenTouryo
           （人に聞くのは仕様の決定だけ）
             ↓
 コミット：確かめ方をトレーラーに残す（Tested-with・Reviewed-with・Found-By・Expectation-Change）  … 2
-          └ 検出器が 3 段（エージェント・commit-msg・CI）で、記録の漏れとテストの弱めを塞ぐ
+          └ 検出器が 2 段（commit-msg・CI）で、記録の漏れとテストの弱めを塞ぐ
             ↓
 計測    ：git log でトレーラーを集計し、回帰テスト・レビューの観点・品質マップへ戻す             … 2
           （フィードバックの輪 → 羅針盤を直す）
@@ -111,7 +111,7 @@ Claude Code / GitHub Copilot / Cursor / Codex CLI / Gemini CLI など、標準�
 
 | ファイル | 持ち主 | 中身 |
 | --- | --- | --- |
-| `QUALITY.common.md` | 配布物（入れ直しで、手を入れていなければ上書き） | どのリポジトリでも同じ決まり（3 段・CI で止まったとき・トレーラー・レビューの回し方・フィードバックの輪・計測） |
+| `QUALITY.common.md` | 配布物（入れ直しで、手を入れていなければ上書き） | どのリポジトリでも同じ決まり（段 2・段 3・CI で止まったとき・トレーラー・レビューの回し方・フィードバックの輪・計測） |
 | `QUALITY.md` | 導入先（無いときだけ見本を置く） | このリポジトリの値・品質マップ・レビューの観点・根拠の書き方・計測の基準 |
 
 - 節は 2 つで同じ番号：1 品質マップ・2 正の定義・3 期待値の変更と、その承認・4 レビューの観点・5 フィードバックの輪・6 計測・7 期待値の根拠の書き方・8 エージェント向けチェックリスト
@@ -141,7 +141,7 @@ git log --format='%h %(trailers:key=Tested-with,valueonly,separator=|) %(trailer
 
 | 段 | 何をするか | 導入先のファイル |
 | --- | --- | --- |
-| 1 | エージェントがテストを弱める編集をしたら、人の確認付きにする（止めない） | `.claude/hooks/ExpectationGuard.ps1`（`.claude/settings.json` に登録） |
+| 1 | **使わない**（エージェントの編集を確認付きにする Claude Code のフック。確認の画面に何の変更かが出ず、人が機械的に許し、気付かないと止まったままになった） | — |
 | 2 | トレーラーの無い期待値の変更のコミットを拒否する | `.githooks/commit-msg`（`git config core.hooksPath .githooks`） |
 | 3 | PR で同じ検出をする（**ベース側の版の検出器で見る**＝PR の中で検出器を緩めても素通りしない） | `.github/workflows/expectation-change.yml`（雛形） |
 

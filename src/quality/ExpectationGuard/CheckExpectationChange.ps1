@@ -3,7 +3,7 @@
     期待値の変更を検出し、トレーラー Expectation-Change が付いているかを確かめる（共通の本体）。
 
 .DESCRIPTION
-    段 1（Claude Code の PreToolUse フック）・段 2（commit-msg フック）・段 3（PR の CI）が使う検出器の、共通の本体。
+    段 2（commit-msg フック）・段 3（PR の CI）が使う検出器の、共通の本体（段 1 の -PreToolUse は残っているが、install.ps1 は段 1 を入れない）。
     **本体は規則を持たない。** 何を期待値と呼ぶかは、同じフォルダの規則のファイルに書く。
       rules.common.psd1  … 共通の規則（原本の写し。仕組みのファイル・コメントの行・承認のトレーラーなど）
       rules.psd1         … リポジトリごとの規則（導入先が持つ。見本は rules.sample.psd1）

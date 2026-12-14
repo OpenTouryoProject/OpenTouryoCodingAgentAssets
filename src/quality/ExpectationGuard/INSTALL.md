@@ -16,7 +16,7 @@
 | 既存の検出器と、写しの版 | 先頭付近の `expectation-guard-source:` の行（`CheckExpectationChange.ps1`・`rules.common.psd1`・`.githooks/commit-msg`） | 新規か・写し直しか・自前の検出器の置き換え（印の行が無い）か。写し直しなら、今の置き場所 |
 | フックの有効化 | `git config core.hooksPath`・`.githooks/` | 段 2 が手元で効いているか |
 | CI | `.github/workflows/`（`expectation-change.yml` の有無・ジョブ名） | 雛形を置くか、既存の workflow との差を手で合わせるか |
-| 段 1 の登録 | `.claude/settings.json` の `hooks.PreToolUse` | あれば `install.ps1` は書き換えない。足す内容を人に示す |
+| 段 1 の残り | `.claude/hooks/ExpectationGuard.ps1`・`.claude/settings.json` の `hooks.PreToolUse` | 段 1 は使わない。前の版が写したものがあれば、消すよう人に示す（`install.ps1` も警告する。`settings.json` は書き換えない） |
 | テストの在りか | テストのプロジェクト（`*.Tests.csproj` など）・Golden | `rules.psd1` の `DiffScope` と各規則の `Paths` |
 | 製品のコードの在りか | ソリューション・`*.csproj` の場所 | `rules.psd1` の `ReviewScope`（要確認の範囲） |
 | 役の定義 | `.claude/agents/*.md` | `Reviewed-with:` の語彙になる。突き合わせ役（`opentouryo-expectation-reviewer.md`）は検出器と一緒に写る（同じ名前の自前の定義があれば、聞く） |
@@ -83,7 +83,7 @@
 
 - 変えたファイルの一覧と、確かめた結果（5 の数）
 - 人が行うこと：`git config core.hooksPath .githooks`（人ごと）、`git add --chmod=+x .githooks/commit-msg`、
-  `.claude/settings.json` への段 1 の登録（既存の設定があったとき）
+  前の版の段 1 が残っていれば、`.claude/hooks/ExpectationGuard.ps1` と `.claude/settings.json` の登録を消す
 - **CI で止まったときの直し方**：止めたときの表示に、後のコミットでの承認（`Expectation-Change-For: <sha> <理由>`。CI でだけ効く。トレーラーの書き方の誤りもこれで直す）・管理者がその PR だけ保護を迂回してマージする、の順で出る。
   **push したコミットのメッセージは書き直さない**（force push は、共有のブランチでほかの手元を壊す）。
   手順の全体は OpenTouryoCodingAgentAssets の `docs/expectation-guard.md` 10 節。導入先の文書（`QUALITY.md` など）に書くかは人に聞く（6 と同じく、上書きしない）

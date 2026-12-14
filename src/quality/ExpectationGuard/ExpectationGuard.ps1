@@ -1,6 +1,7 @@
 ﻿<#
 .SYNOPSIS
     期待値の変更になりうる編集を、人の確認付きにする（段 1。Claude Code の PreToolUse フック）。
+    **使わない。install.ps1 は写さず、登録もしない**（確認の画面に何の変更かが出ず、人が機械的に許し、気付かないと止まったままになるため）。
 
 .DESCRIPTION
     .claude/settings.json の PreToolUse から呼ばれる。判定は本体（CheckExpectationChange.ps1 -PreToolUse）が、

@@ -12,10 +12,10 @@ OpenTouryo（OpenTouryo#640）と MultiPurposeAuthSite（MultiPurposeAuthSite#31
 
 ```
 src/quality/ExpectationGuard/          原本（install.ps1 -IncludeQualityGuard が写す）
-  CheckExpectationChange.ps1           本体（段 1〜3 の判定。規則は持たない）
-  rules.common.psd1                    共通の規則（写し。仕組みのファイル・コメントの行・承認のトレーラー・段 1 の書き込みの判定）
+  CheckExpectationChange.ps1           本体（段 2・段 3 の判定。規則は持たない。段 1 の -PreToolUse は残っているが使わない）
+  rules.common.psd1                    共通の規則（写し。仕組みのファイル・コメントの行・承認のトレーラー・段 1 の書き込みの判定〔使わない〕）
   rules.sample.psd1                    リポジトリごとの規則の見本（導入先に rules.psd1 が無いときだけ置く）
-  ExpectationGuard.ps1                 段 1：PreToolUse フック（本体の -PreToolUse を呼ぶだけ）
+  ExpectationGuard.ps1                 段 1：PreToolUse フック（**使わない。install.ps1 は写さない**）
   commit-msg                           段 2：Git フック
   expectation-change.yml               段 3：CI の雛形（無いときだけ置く。以後は導入先が持つ）
   tests/                               判定の用例（cases.psd1 ＋ Run-Tests.ps1。導入先では ExpectationGuard.Tests/）
@@ -33,10 +33,8 @@ docs/expectation-guard/                段階 4 の下書き（このリポジ�
 | `CheckExpectationChange.ps1`・`rules.common.psd1` | `<QualityGuardPath>/` | 印の行があれば上書き（写しは直さない） |
 | `rules.sample.psd1` | `<QualityGuardPath>/rules.psd1` | **しない**（導入先が持つ） |
 | `tests/*` | `<QualityGuardPath>/ExpectationGuard.Tests/` | 印の行があれば上書き |
-| `ExpectationGuard.ps1` | `.claude/hooks/ExpectationGuard.ps1` | 印の行があれば上書き |
 | `commit-msg` | `.githooks/commit-msg`（BOM 無し・LF） | 印の行があれば上書き |
 | `expectation-change.yml` | `.github/workflows/expectation-change.yml` | **しない**（雛形。`-Force` のときだけ） |
-| （本体が生成） | `.claude/settings.json` | **無いときだけ置く**。あれば登録の例を表示する |
 
 **入れ直し（写し直し）のコミットには、トレーラー `Expectation-Change:` が要る。** 写しは仕組みのファイル（`Guard`）なので、
 中身が同じでも、印の行の版（`<原本>@<sha>`）が変わるだけで「仕組みの変更」として commit-msg フックが止める（設計どおり。

@@ -55,16 +55,16 @@
     既存ファイルは上書きしない（上書きするには -Force）。
 
 .PARAMETER IncludeQualityGuard
-    期待値の変更の検出器（src/quality/ExpectationGuard。段 1〜3）を導入先へ写す。既定では写さない（opt-in）。
+    期待値の変更の検出器（src/quality/ExpectationGuard。段 2・段 3）を導入先へ写す。既定では写さない（opt-in）。
+    段 1（Claude Code の PreToolUse フック ExpectationGuard.ps1）は写さず、.claude/settings.json にも登録しない（使わない。
+    確認の画面に何の変更かが出ず、人が機械的に許し、気付かないと止まったままになるため）。前の版が写したものが残っていれば、消すよう警告する。
       <QualityGuardPath>/CheckExpectationChange.ps1   本体
       <QualityGuardPath>/rules.common.psd1           共通の規則
       <QualityGuardPath>/rules.psd1                  リポジトリごとの規則（無いときだけ、rules.sample.psd1 から置く）
       <QualityGuardTestsPath>/                       判定の用例（Run-Tests.ps1。既定は <QualityGuardPath>/ExpectationGuard.Tests）
-      .claude/hooks/ExpectationGuard.ps1             段 1（PreToolUse フック）
       .claude/agents/opentouryo-expectation-reviewer.md  突き合わせ役（期待値の変更の理由と差分。-Product の有無によらない）
       .githooks/commit-msg                           段 2（commit-msg フック）
       .github/workflows/expectation-change.yml       段 3（CI の雛形。無いときだけ置く。-Force でも上書きしない＝雛形の変更は手で合わせる）
-      .claude/settings.json                          段 1 の登録（無いときだけ置く。あれば登録の例を表示する）
     写したファイルの先頭付近に「expectation-guard-source: <原本の版> <原本のパス> sha256:<中身>」の行を書く。
     原本の版は、src/quality に最後に触れたコミット（検出器と関係の無いコミットの後に写し直しても、版の行は変わらない）。
     導入先の CI は本体の -VerifyCopy で、写しが写したときのままかを確かめる（ずれは警告）。
@@ -545,42 +545,20 @@ function Install-QualityGuard {
         Copy-GuardFile -Source $f.FullName -Destination (Join-Path (Join-Path $TargetRoot $testsRel) $f.Name) -Replace $replace -Bom
     }
 
-    Copy-GuardFile -Source (Join-Path $QualitySource 'ExpectationGuard.ps1') -Destination (Join-Path $TargetRoot '.claude/hooks/ExpectationGuard.ps1') -Replace $replace -Bom
     Copy-GuardFile -Source (Join-Path $QualitySource 'commit-msg') -Destination (Join-Path $TargetRoot '.githooks/commit-msg') -Replace $replace
     # 突き合わせ役（OpenTouryoCodingAgentAssets#6）。検出器の一部なので、-Product の有無によらず写す
     Copy-GuardFile -Source (Join-Path $QualitySource 'opentouryo-expectation-reviewer.md') -Destination (Join-Path $TargetRoot '.claude/agents/opentouryo-expectation-reviewer.md') -Replace $replace
     Copy-GuardFile -Source (Join-Path $QualitySource 'expectation-change.yml') -Destination (Join-Path $TargetRoot '.github/workflows/expectation-change.yml') -Replace $replace -Template
 
-    # 段 1 の登録。settings.json は利用者の他の設定も持つので、あれば書き換えない。
-    $settingsPath = Join-Path $TargetRoot '.claude/settings.json'
-    $hookEntry = @'
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Edit|Write|MultiEdit|Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "powershell.exe",
-            "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${CLAUDE_PROJECT_DIR}/.claude/hooks/ExpectationGuard.ps1"]
-          }
-        ]
-      }
-    ]
-  }
-}
-'@
-    if (-not (Test-Path -LiteralPath $settingsPath)) {
-        if ($PSCmdlet.ShouldProcess($settingsPath, '書き込み')) {
-            $dir = Split-Path -Parent $settingsPath
-            if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-            [System.IO.File]::WriteAllText($settingsPath, ($hookEntry -replace "`r`n", "`n") + "`n", (New-Object System.Text.UTF8Encoding($false)))
-            Write-Host "  書き込み: $settingsPath"
-        }
+    # 段 1（Claude Code の PreToolUse フック）は使わない（写さない・登録しない）。前の版が写したものが残っていれば、消すよう知らせる。
+    #   settings.json は利用者の他の設定も持つので、書き換えない。
+    $oldHook = Join-Path $TargetRoot '.claude/hooks/ExpectationGuard.ps1'
+    if (Test-Path -LiteralPath $oldHook) {
+        Write-Warning "段 1 は使わなくなった。前の版が写した $oldHook を消してください（.claude/settings.json の hooks.PreToolUse の登録も）。"
     }
-    else {
-        Write-Warning ("そのまま（既存の設定を保護）: $settingsPath`n  段 1 を使うには、hooks.PreToolUse に次を足してください。`n" + $hookEntry)
+    $settingsPath = Join-Path $TargetRoot '.claude/settings.json'
+    if ((Test-Path -LiteralPath $settingsPath) -and ((Get-Content -LiteralPath $settingsPath -Raw) -match 'ExpectationGuard\.ps1')) {
+        Write-Warning "段 1 は使わなくなった。$settingsPath の hooks.PreToolUse から ExpectationGuard.ps1 の登録を消してください。"
     }
 
     Write-Host ''
@@ -740,7 +718,7 @@ if ($IncludeTutorial) {
     }
 }
 
-# 期待値の変更の検出器（opt-in・プロダクト非依存。段 1 のフックは Claude Code 用）。
+# 期待値の変更の検出器（opt-in・プロダクト非依存。段 2・段 3。段 1 の Claude Code のフックは使わない）。
 if ($IncludeQualityGuard) {
     Write-Host ''
     Write-Host '期待値の変更の検出器 (opt-in):'
