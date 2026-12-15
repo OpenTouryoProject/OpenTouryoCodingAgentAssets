@@ -35,7 +35,15 @@ cd OpenTouryoCodingAgentAssets
 
 # 3. 進め方も併せて（opt-in）
 ./install/install.ps1 -Product claude -TargetRoot C:\git\MyApp -IncludeTutorial
+
+# 独自の AGENTS.md を持つリポジトリ（OpenTouryo・MultiPurposeAuthSite）へ、スキルだけを入れる
+./install/install.ps1 -Product claude -SkillsOnly -TargetRoot $env:OT_MPAS_PATH -Skill opentouryo-dev-environment
+./install/install.ps1 -Product claude -SkillsOnly -TargetRoot $env:OT_OTR_PATH -ExcludeSkill 'opentouryo-project-setup*,opentouryo-project-policy,opentouryo-project-transform,opentouryo-comment-convention,opentouryo-base2-customize'
 ```
+
+- **`-SkillsOnly`**：スキルだけを入れる。`AGENTS.md`・`TESTING.md`・`AGENT-DASHBOARD.sample.md`・`CLAUDE.md`・役の定義・`.gitignore` には触れない（目録には記録する）。
+  OpenTouryo・MultiPurposeAuthSite へは、**こちらから入れる（プッシュ）のを基本とする**（向こうから取りに行く `GetAgentSkills.ps1` は 2026-12-15 に消した）。入れるスキルと除外は、各リポジトリの `AGENTS.md` が決める。
+- **`-ExcludeSkill`**：入れないスキル（ワイルドカード可。`-Skill` とは併せて使わない）。除外に回したスキルは消さないので、導入先でフォルダを消してから入れ直す（無いファイルの目録の行は、入れ直しで落ちる）。
 
 ### 配置先
 

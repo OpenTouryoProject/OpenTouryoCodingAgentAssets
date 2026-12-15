@@ -44,6 +44,15 @@
 .PARAMETER Skill
     インストールするスキル名。省略時は全スキル。
 
+.PARAMETER ExcludeSkill
+    インストールしないスキル名。ワイルドカード可（例 opentouryo-project-setup*）。-Skill と併せて使わない。
+
+.PARAMETER SkillsOnly
+    スキルだけを入れる（-Product が要る）。AGENTS.md・TESTING.md・AGENT-DASHBOARD.sample.md・CLAUDE.md・
+    .github/copilot-instructions.md・役の定義・.gitignore には触れない。
+    **独自の AGENTS.md を持つリポジトリ**（OpenTouryo・MultiPurposeAuthSite）へ、こちらから入れる（プッシュ）ときに使う。
+    スキルの写しは導入先の目録に記録し、入れ直しの判定は通常と同じ。
+
 .PARAMETER Force
     このスクリプトが生成したものではない既存ファイルも上書きする。
 
@@ -108,6 +117,10 @@
     Claude Code と GitHub Copilot 向けに、D層とB層のスキルのみをインストールする。
 
 .EXAMPLE
+    ./install.ps1 -Product claude -SkillsOnly -TargetRoot $env:OT_MPAS_PATH -Skill opentouryo-dev-environment
+    独自の AGENTS.md を持つリポジトリへ、スキルだけを入れる。
+
+.EXAMPLE
     ./install.ps1 -Product agents -WhatIf
     実際には書き込まず、何が行われるかを表示する。
 #>
@@ -119,6 +132,10 @@ param(
     [string]$TargetRoot = (Get-Location).Path,
 
     [string[]]$Skill,
+
+    [string[]]$ExcludeSkill,
+
+    [switch]$SkillsOnly,
 
     [switch]$Force,
 
@@ -172,7 +189,17 @@ function Resolve-Skills {
         throw "スキルが見つかりません: $SkillsSource"
     }
 
-    if (-not $Requested) { return $available }
+    # powershell -File で渡すと配列が「a,b」の 1 つの文字列になるので、カンマでも分ける。
+    $Requested = @($Requested | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $excludes = @($ExcludeSkill | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+
+    if (-not $Requested) {
+        foreach ($pat in $excludes) {
+            if ($pat) { $available = @($available | Where-Object { $_.Name -notlike $pat }) }
+        }
+        if (-not $available) { throw "-ExcludeSkill で、スキルが 0 件になりました: $($excludes -join ', ')" }
+        return $available
+    }
 
     $unknown = $Requested | Where-Object { $_ -notin $available.Name }
     if ($unknown) {
@@ -613,6 +640,16 @@ if (-not $Product -and -not $IncludeQualityGuard) {
     throw '-Product を指定してください（-IncludeQualityGuard だけのときは省けます）。'
 }
 
+if ($SkillsOnly -and -not $Product) {
+    throw '-SkillsOnly には -Product を指定してください（スキルの置き場所を決めるため）。'
+}
+if ($SkillsOnly -and ($IncludeTutorial -or $IncludeQualityGuard)) {
+    throw '-SkillsOnly は -IncludeTutorial・-IncludeQualityGuard と併せて使えません（別々に流してください）。'
+}
+if ($Skill -and $ExcludeSkill) {
+    throw '-Skill と -ExcludeSkill は併せて使えません。'
+}
+
 $TargetRoot = (Resolve-Path $TargetRoot).Path
 
 $script:manifest = Read-Manifest
@@ -624,6 +661,14 @@ $script:assetCount = @{ written = 0; same = 0 }
 function Complete-Manifest {
     Write-Host ''
     Write-Host '目録:'
+    # 導入先で消したファイル（除外に回したスキルなど）の行は落とす（無いファイルは、次に書くときに新しく書くだけなので、記録は要らない）。
+    #   -WhatIf では書く予定のファイルもまだ無いので、落とさない。
+    foreach ($k in @([string[]]$script:manifest.files.Keys | Where-Object { -not $WhatIfPreference })) {
+        if (-not (Test-Path -LiteralPath (Join-Path $TargetRoot $k))) {
+            $script:manifest.files.Remove($k)
+            Write-Host "  目録から落とす（導入先に無い）: $k"
+        }
+    }
     Save-Manifest
     Write-Host ("  書いた {0}・同じ {1}・飛ばした {2}" -f $script:assetCount.written, $script:assetCount.same, @($script:assetSkipped).Count)
     if (@($script:assetSkipped).Count -gt 0) {
@@ -654,6 +699,18 @@ Write-Host "インストール先: $TargetRoot"
 Write-Host "対象プロダクト: $($Product -join ', ')"
 Write-Host "対象スキル: $($skills.Name -join ', ')"
 Write-Host ''
+
+# スキルだけを入れる（-SkillsOnly）。導入先のインストラクション・役の定義・.gitignore には触れない。
+if ($SkillsOnly) {
+    foreach ($p in $Product) {
+        Write-Host "プロダクト: $p（スキルのみ）"
+        Install-Skills -DestinationRel $SkillDestinations[$p] -Skills $skills
+    }
+    Complete-Manifest
+    Write-Host ''
+    Write-Host '完了しました。'
+    return
+}
 
 # AGENTS.md は全プロダクト共通の原本としてルートに配置する。
 Write-Host 'インストラクション (共通):'
