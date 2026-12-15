@@ -1,6 +1,6 @@
 # スキル一覧
 
-[README](../README.md) の「1. 書き方」のスキル（`src/skills/`、46 本）の索引。
+[README](../README.md) の「1. 書き方」のスキル（`src/skills/`、48 本）の索引。
 
 用途・利用者で分類（アルファベット順ではない）。**エージェントは各スキルの `description` で自動的に選ぶ**ので、この表は
 主に人が俯瞰するための索引。
@@ -12,6 +12,7 @@
 
 | スキル | 使いどころ |
 | --- | --- |
+| `opentouryo-dev-environment` | **開発機**の用意と日々の利用（入れるソフトウェア・関連リポジトリの環境変数 `OT_*_PATH`・OpenTouryo の `Services`／`Monitor` と LocalServicesOnDocker の `tools`・止まった DB のコンテナ／`aspnet_state`／Rancher Desktop の起こし方）。プロジェクトを作る前に |
 | `opentouryo-project-setup` | 新規プロジェクトをゼロから立ち上げるときの**入口＝ファサード**（全体の流れと呼び出し順のみ・**配下は下記 `└`**） |
 | └ `opentouryo-project-setup-selection` | ①② 起点サンプルの選択（全系列を提示）と取得元 `<ref>`（固定タグ / develop）の決定 |
 | └ `opentouryo-project-setup-build` | ③ 基盤 DLL をローカルでビルドして `OpenTouryoAssemblies\` へベンダ（タグ更新の焼き直しにも単独で） |

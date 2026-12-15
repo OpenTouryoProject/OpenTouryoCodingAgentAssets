@@ -13,7 +13,7 @@ Assets used by coding agents utilizing OpenTouryo
 
 | 部 | 何のためか | 中身（原本） | 導入 |
 | --- | --- | --- | --- |
-| [1. 書き方](#1-書き方--インストラクションスキル役の定義) | OpenTouryo でどう書くか | `src/instructions/`（`AGENTS.md`・`TESTING.md`）・`src/skills/`（46 本）・`src/agents/`（テスト先行の実装役・レビュー役、変更のレビュー役） | コマンド |
+| [1. 書き方](#1-書き方--インストラクションスキル役の定義) | OpenTouryo でどう書くか | `src/instructions/`（`AGENTS.md`・`TESTING.md`）・`src/skills/`（48 本）・`src/agents/`（テスト先行の実装役・レビュー役、変更のレビュー役） | コマンド |
 | [2. 確かめ方・残し方](#2-確かめ方残し方--品質の羅針盤とトレーラー) | どこを・何で・どれだけ確かめるかを人が決め、確かめたことをコミットに残し、集計して基準へ戻す | `src/compass/`（品質の羅針盤 `QUALITY.md`）・`src/quality/ExpectationGuard/`（トレーラーの検査・期待値の変更の検出器・突き合わせ役） | エージェンティック（opt-in） |
 | [3. 進め方](#3-進め方--業務系アプリ開発の検証入門プロンプト) | 業務系アプリの開発を spec → テスト → plan → 実装で通しで回し、ワークベンチを検証し、学ぶ | `src/docs/`（spec・plan の見本、検証・入門プロンプト。テスト先行は司令役の手順） | コマンド（opt-in） |
 
@@ -83,7 +83,7 @@ docs/
 
 ### スキル
 
-46 本を用途・利用者で 4 つに分けている。一覧と使いどころは **[docs/skills.md](docs/skills.md)**。
+48 本を用途・利用者で 4 つに分けている。一覧と使いどころは **[docs/skills.md](docs/skills.md)**。
 **エージェントは各スキルの `description` で自動的に選ぶ**ので、一覧は主に人が俯瞰するための索引。
 
 | 分類 | 本数 | 主な利用者 |
