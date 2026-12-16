@@ -39,7 +39,7 @@ src/
   instructions/AGENT-DASHBOARD.sample.md  1. 作業の見える化のダッシュボードの見本（ルートへ。本体の AGENT-DASHBOARD.md は .gitignore に足す）
   skills/                       1. 全スキル（一覧は docs/skills.md）
   agents/                       1. 役の定義：テスト先行の実装役・レビュー役、変更のレビュー役（Claude Code は .claude/agents、Copilot は .github/agents へ変換）
-  compass/                      2. 品質の羅針盤：共通の決まり QUALITY.common.md と、導入先が持つ QUALITY.md の見本（検出器と一緒にルートへ。INSTALL.md は写さない）
+  compass/                      2. 品質の羅針盤：共通の決まり QUALITY.common.md・手順 QUALITY.procedures.md と、導入先が持つ QUALITY.md の見本（検出器と一緒にルートへ。INSTALL.md は写さない）
   quality/ExpectationGuard/     2. トレーラーの検査・期待値の変更の検出器・突き合わせ役の原本（導入先へ写す。INSTALL.md は導入する AI が読む手順で、写さない）
   docs/                         3. spec・plan の見本と、検証・入門プロンプト（導入先の docs/ へ）
 install/
@@ -111,11 +111,12 @@ Claude Code / GitHub Copilot / Cursor / Codex CLI / Gemini CLI など、標準�
 
 | ファイル | 持ち主 | 中身 |
 | --- | --- | --- |
-| `QUALITY.common.md` | 配布物（入れ直しで、手を入れていなければ上書き） | どのリポジトリでも同じ決まり（段 2・段 3・CI で止まったとき・トレーラー・レビューの回し方・フィードバックの輪・計測） |
+| `QUALITY.common.md` | 配布物（入れ直しで、手を入れていなければ上書き） | どのリポジトリでも同じ決まり（期待値の変更・トレーラー・レビューの観点・フィードバックの輪・根拠の書き方。毎回読む） |
+| `QUALITY.procedures.md` | 配布物（同上） | どのリポジトリでも同じ手順（段 2・段 3 の仕組み・CI で止まったとき・レビュー役の回し方・計測。common が指したときに読む） |
 | `QUALITY.md` | 導入先（無いときだけ見本を置く） | このリポジトリの値・品質マップ・レビューの観点・根拠の書き方・計測の基準 |
 
-- 節は 2 つで同じ番号：1 品質マップ・2 正の定義・3 期待値の変更と、その承認・4 レビューの観点・5 フィードバックの輪・6 計測・7 期待値の根拠の書き方・8 エージェント向けチェックリスト
-- `-Product claude` で生成する `CLAUDE.md` が両方を読み込む。テスト先行の司令役は、着手と終わりに羅針盤を引く（[3. 進め方](#3-進め方--業務系アプリ開発の検証入門プロンプト)）
+- 節は 3 つで同じ番号（procedures は 3〜6 節だけ）：1 品質マップ・2 正の定義・3 期待値の変更と、その承認・4 レビューの観点・5 フィードバックの輪・6 計測・7 期待値の根拠の書き方・8 エージェント向けチェックリスト
+- `-Product claude` で生成する `CLAUDE.md` が common と `QUALITY.md` を読み込む（procedures は読み込まない）。テスト先行の司令役は、着手と終わりに羅針盤を引く（[3. 進め方](#3-進め方--業務系アプリ開発の検証入門プロンプト)）
 - 見本の埋め方（エージェントが調べて人に聞く）と、前から持つ `QUALITY.md` を共通と固有に分ける手順は [src/compass/INSTALL.md](src/compass/INSTALL.md)
 
 ### トレーラー（確かめたことを、コミットに残す）
@@ -127,7 +128,7 @@ Claude Code / GitHub Copilot / Cursor / Codex CLI / Gemini CLI など、標準�
 | `Tested-with: <種類>` | そのコミットを、どの種類のテストで確かめたか | 計測：後でバグが見つかったコミットと突き合わせる |
 | `Reviewed-with: <役>` | どのレビュー役（別モデル）で確かめたか | 同上。別モデルのレビューの効きを見る |
 
-計測は Git だけでできる（`QUALITY.common.md` 6 節）。
+計測は Git だけでできる（`QUALITY.procedures.md` 6 節）。
 
 ```text
 git log --format='%h %(trailers:key=Found-By,valueonly,separator=|)' <範囲>

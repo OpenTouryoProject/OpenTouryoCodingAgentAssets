@@ -10,15 +10,16 @@
   1 回に聞くのは 1 件ずつ（品質マップなら 1 行ずつ）。会話や作業のファイルを知らない人が読めるように、背景と、選んだときに何が変わるかを添える
 - 一時のファイル・写しは、エージェントの一時フォルダ（scratchpad など）に置く。導入先・原本のフォルダには置かない
 
-## 0. 2 つのファイル
+## 0. 3 つのファイル
 
 | ファイル（導入先のルート） | 持ち主 | 中身 | 入れ直し |
 | --- | --- | --- | --- |
-| `QUALITY.common.md` | 配布物（原本 `src/compass/QUALITY.common.md`） | どのリポジトリでも同じ決まり（3 段・トレーラー・CI で止まったとき・レビューの回し方・フィードバックの輪・計測の方法） | `install.ps1` が目録（`.opentouryo-agent-assets.json`。#20）で、手を入れていなければ上書きする |
+| `QUALITY.common.md` | 配布物（原本 `src/compass/QUALITY.common.md`） | どのリポジトリでも同じ決まり（期待値の変更・トレーラー・レビューの観点・フィードバックの輪・根拠の書き方。毎回読む） | `install.ps1` が目録（`.opentouryo-agent-assets.json`。#20）で、手を入れていなければ上書きする |
+| `QUALITY.procedures.md` | 配布物（原本 `src/compass/QUALITY.procedures.md`） | どのリポジトリでも同じ手順（段 2・段 3 の仕組み・CI で止まったとき・レビュー役の回し方・計測の方法。common が指したときに読む） | 同上 |
 | `QUALITY.md` | 導入先 | このリポジトリの値・品質マップ・観点・根拠の書き方・計測の基準 | **上書きしない。** 無いときだけ見本（原本 `src/compass/QUALITY.sample.md`）を置く |
 
-- **節の番号は 2 つで同じ**（1 品質マップ・2 正の定義・3 期待値の変更と承認・4 レビューの観点・5 フィードバックの輪・6 計測・7 根拠の書き方・8 チェックリスト）
-- `install.ps1 -IncludeQualityGuard` で、検出器と一緒に入る（common の 3 節が検出器を説明するため）。`-Product claude` なら、生成する `CLAUDE.md` が 2 つを読み込む
+- **節の番号は 3 つで同じ**（1 品質マップ・2 正の定義・3 期待値の変更と承認・4 レビューの観点・5 フィードバックの輪・6 計測・7 根拠の書き方・8 チェックリスト。procedures は 3〜6 節だけ）
+- `install.ps1 -IncludeQualityGuard` で、検出器と一緒に入る（common の 3 節が検出器を説明するため）。`-Product claude` なら、生成する `CLAUDE.md` が common と `QUALITY.md` を読み込む（procedures は読み込まない＝毎回のコンテキストに載せない）
 - 原本の羅針盤（方針の経緯）は NetDevInfraWiki の [OTR_QualityCompass](https://github.com/NetDevInfraWGinOSSConsortium/NetDevInfraWiki/wiki/OTR_QualityCompass)
 
 ## 1. 調べる（読むだけ）
@@ -79,7 +80,7 @@
      **手を入れた箇所は、本来 `QUALITY.md` に書くもの**なので、取り込むときに `QUALITY.md` へ移すかを人に聞く
 2. **見本の変更を `QUALITY.md` に取り込むかを聞く**（`QUALITY.md` は上書きされないため）：
    目録の `QUALITY.common.md` の `revision`（入れ直す前の値）から今までの、見本の差分を見る
-   （`git -C <原本> diff <revision>..HEAD -- src/compass/QUALITY.sample.md src/compass/QUALITY.common.md`。`revision` の `+dirty` は外して渡す。git は版として読めない）。
+   （`git -C <原本> diff <revision>..HEAD -- src/compass/QUALITY.sample.md src/compass/QUALITY.common.md src/compass/QUALITY.procedures.md`。`revision` の `+dirty` は外して渡す。git は版として読めない）。
    「このリポジトリの値」の項目が増えた・common が `QUALITY.md` に新しい欄を求めるようになったなら、その欄の案を作って人に聞く
 
 ## 5. 確かめて、人に渡す

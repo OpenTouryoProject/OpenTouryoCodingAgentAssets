@@ -80,7 +80,8 @@
     この行のあるファイルは再実行で上書きする（**写しは直さず、原本を直して写し直す**）。
     品質の羅針盤（src/compass。OpenTouryoCodingAgentAssets#21）も一緒に置く。
       QUALITY.common.md                              共通の決まり（目録で管理する。手を入れていなければ上書き）
-      QUALITY.md                                     このリポジトリの中身（無いときだけ、QUALITY.sample.md から置く。以後は導入先が持つ）
+      QUALITY.procedures.md                          共通の手順（同上。CLAUDE.md の @ には入れない＝必要なときに読む）
+      QUALITY.md                                    このリポジトリの中身（無いときだけ、QUALITY.sample.md から置く。以後は導入先が持つ）
     埋め方・既存の QUALITY.md を分ける手順は src/compass/INSTALL.md（エージェントが読む）。
     -Product claude なら、生成する CLAUDE.md が @QUALITY.common.md・@QUALITY.md を読み込む。
 
@@ -92,7 +93,7 @@
     製品のソースの隣を避け、道具の置き場所に分けるときに使う（例 root/files/tools/ExpectationGuard.Tests。OpenTouryoCodingAgentAssets#13）。
     置き場所を変えても、古い場所の写しは消さない（導入先で消す。INSTALL.md）。CI の雛形は無いときだけ置くので、既存の workflow のパスは手で直す。
 
-    -IncludeQualityGuard だけで -Product を省くと、検出器と品質の羅針盤だけを写す（AGENTS.md・CLAUDE.md・スキルには触れない。目録は QUALITY.common.md の分だけ書く）。
+    -IncludeQualityGuard だけで -Product を省くと、検出器と品質の羅針盤だけを写す（AGENTS.md・CLAUDE.md・スキルには触れない。目録は QUALITY.common.md・QUALITY.procedures.md の分だけ書く）。
     既に自前の検出器を持つリポジトリ（印の行の無いフック・検出器がある）を置き換えるときは、これに -Force を付ける
     （-Product と併せて -Force を付けると、導入先の AGENTS.md なども上書きされる）。
 
@@ -599,14 +600,17 @@ function Install-QualityGuard {
 }
 
 # ---- 品質の羅針盤（-IncludeQualityGuard と一緒。#21） ----
-#   QUALITY.common.md は配布物（目録で管理）。QUALITY.md は導入先が持つ（無いときだけ見本を置き、目録には載せない）。
+#   QUALITY.common.md・QUALITY.procedures.md は配布物（目録で管理）。QUALITY.md は導入先が持つ（無いときだけ見本を置き、目録には載せない）。
+#   QUALITY.procedures.md は CLAUDE.md の @ に入れない（毎回は要らない手順。QUALITY.common.md が指したときに読む）。
 function Install-QualityCompass {
     $common = Join-Path $CompassSource 'QUALITY.common.md'
+    $procedures = Join-Path $CompassSource 'QUALITY.procedures.md'
     $sample = Join-Path $CompassSource 'QUALITY.sample.md'
-    if (-not (Test-Path $common) -or -not (Test-Path $sample)) {
+    if (-not (Test-Path $common) -or -not (Test-Path $procedures) -or -not (Test-Path $sample)) {
         throw "品質の羅針盤の原本が見つかりません: $CompassSource"
     }
     Write-ManagedText -Rel 'QUALITY.common.md' -Content ("$GeneratedMarker`n" + [System.IO.File]::ReadAllText($common)) -Source 'src/compass/QUALITY.common.md'
+    Write-ManagedText -Rel 'QUALITY.procedures.md' -Content ("$GeneratedMarker`n" + [System.IO.File]::ReadAllText($procedures)) -Source 'src/compass/QUALITY.procedures.md'
 
     $local = Join-Path $TargetRoot 'QUALITY.md'
     if (Test-Path -LiteralPath $local) {
