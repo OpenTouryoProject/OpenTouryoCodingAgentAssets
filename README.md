@@ -50,6 +50,7 @@ docs/
   authoring.md                  アセット執筆ガイド（このリポジトリ用）
   expectation-guard.md          検出器の切り分け・設計・検証の記録（このリポジトリ用）
   expectation-guard/            検出器の比べ合わせのスクリプトと、OpenTouryo・MultiPurposeAuthSite の規則（このリポジトリ用）
+obs/                            観測：外のアセット・規格・道具を見て、取り込むかを判断した記録（このリポジトリ用・導入先へは配らない）
 ```
 
 ## 導入
